@@ -2,14 +2,19 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\User;
 use yii\data\ActiveDataProvider;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * UserController implements the CRUD actions for User model.
+ * Only admins can view, create, update, delete users.
+ * Customers can only view their own profile.
  */
 class UserController extends Controller
 {
@@ -21,6 +26,30 @@ class UserController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+                'access' => [
+                    'class' => AccessControl::class,
+                    'denyCallback' => function ($rule, $action) {
+                        if (Yii::$app->user->isGuest) {
+                            Yii::$app->response->redirect(['/site/login'])->send();
+                            exit;
+                        }
+                        throw new ForbiddenHttpException('You are not authorized to perform this action.');
+                    },
+                    'rules' => [
+                        [
+                            'allow' => true,
+                            'roles' => ['@'],
+                            'matchCallback' => function ($rule, $action) {
+                                if ($action->id === 'view') {
+                                    $userId = Yii::$app->request->get('id');
+                                    return Yii::$app->user->identity->isAdmin() || 
+                                           ($userId && (int)$userId === Yii::$app->user->id);
+                                }
+                                return Yii::$app->user->identity->isAdmin();
+                            },
+                        ],
+                    ],
+                ],
                 'verbs' => [
                     'class' => VerbFilter::className(),
                     'actions' => [
