@@ -2,7 +2,6 @@
 
 use yii\helpers\Html;
 use yii\widgets\DetailView;
-use Yii;
 
 /** @var yii\web\View $this */
 /** @var app\models\Product $model */
@@ -17,7 +16,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?php if (!Yii::$app->user->isGuest && Yii::$app->user->identity->isAdmin()): ?>
+        <?php if (!\Yii::$app->user->isGuest && \Yii::$app->user->identity->isAdmin()): ?>
             <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
             <?= Html::a('Delete', ['delete', 'id' => $model->id], [
                 'class' => 'btn btn-danger',
@@ -28,7 +27,7 @@ $this->params['breadcrumbs'][] = $this->title;
             ]) ?>
         <?php endif; ?>
         
-        <?php if (!Yii::$app->user->isGuest && !Yii::$app->user->identity->isAdmin()): ?>
+        <?php if (!\Yii::$app->user->isGuest && !\Yii::$app->user->identity->isAdmin()): ?>
             <?= Html::a('Add to Cart', ['/cart/add-to-cart', 'productId' => $model->id, 'quantity' => 1], [
                 'class' => 'btn btn-success btn-lg',
                 'data' => ['method' => 'post'],

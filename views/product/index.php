@@ -5,7 +5,6 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
-use Yii;
 
 /** @var yii\web\View $this */
 /** @var yii\data\ActiveDataProvider $dataProvider */
@@ -17,7 +16,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <h1><?= Html::encode($this->title) ?></h1>
 
-    <?php if (!Yii::$app->user->isGuest && Yii::$app->user->identity->isAdmin()): ?>
+    <?php if (!\Yii::$app->user->isGuest && \Yii::$app->user->identity->isAdmin()): ?>
         <p>
             <?= Html::a('Create Product', ['create'], ['class' => 'btn btn-success']) ?>
         </p>
@@ -58,13 +57,13 @@ $this->params['breadcrumbs'][] = $this->title;
                         return Html::a('View', ['view', 'id' => $model->id], ['class' => 'btn btn-sm btn-info']);
                     },
                     'update' => function ($url, $model, $key) {
-                        if (!Yii::$app->user->isGuest && Yii::$app->user->identity->isAdmin()) {
+                        if (!\Yii::$app->user->isGuest && \Yii::$app->user->identity->isAdmin()) {
                             return Html::a('Edit', ['update', 'id' => $model->id], ['class' => 'btn btn-sm btn-warning']);
                         }
                         return '';
                     },
                     'delete' => function ($url, $model, $key) {
-                        if (!Yii::$app->user->isGuest && Yii::$app->user->identity->isAdmin()) {
+                        if (!\Yii::$app->user->isGuest && \Yii::$app->user->identity->isAdmin()) {
                             return Html::a('Delete', ['delete', 'id' => $model->id], [
                                 'class' => 'btn btn-sm btn-danger',
                                 'data' => [
@@ -76,7 +75,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         return '';
                     },
                     'add-to-cart' => function ($url, $model, $key) {
-                        if (!Yii::$app->user->isGuest && !Yii::$app->user->identity->isAdmin()) {
+                        if (!\Yii::$app->user->isGuest && !\Yii::$app->user->identity->isAdmin()) {
                             return Html::a('🛒 Add', ['/cart/add-to-cart', 'productId' => $model->id], [
                                 'class' => 'btn btn-sm btn-success',
                                 'data' => ['method' => 'post'],
