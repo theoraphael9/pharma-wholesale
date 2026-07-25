@@ -35,11 +35,13 @@ class OrderItems extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['order_id', 'product_id', 'quantity', 'unit_price', 'subtotal'], 'required'],
+            [['order_id', 'product_id', 'quantity', 'unit_price'], 'required'],
             [['order_id', 'product_id', 'quantity'], 'integer'],
             [['unit_price', 'subtotal'], 'number'],
-            [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => Orders::class, 'targetAttribute' => ['order_id' => 'id']],
-            [['product_id'], 'exist', 'skipOnError' => true, 'targetClass' => Products::class, 'targetAttribute' => ['product_id' => 'id']],
+            [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => Order::class, 'targetAttribute' => ['order_id' => 'id']],
+            [['product_id'], 'exist', 'skipOnError' => true, 'targetClass' => Product::class, 'targetAttribute' => ['product_id' => 'id']],
+            [['quantity'], 'integer', 'min' => 1],
+            [['unit_price'], 'number', 'min' => 0],
         ];
     }
 
@@ -59,13 +61,25 @@ class OrderItems extends \yii\db\ActiveRecord
     }
 
     /**
+     * Auto-calculate subtotal before saving
+     */
+    public function beforeSave($insert)
+    {
+        if (parent::beforeSave($insert)) {
+            $this->subtotal = $this->quantity * $this->unit_price;
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Gets query for [[Order]].
      *
      * @return \yii\db\ActiveQuery
      */
     public function getOrder()
     {
-        return $this->hasOne(Orders::class, ['id' => 'order_id']);
+        return $this->hasOne(Order::class, ['id' => 'order_id']);
     }
 
     /**
@@ -75,7 +89,7 @@ class OrderItems extends \yii\db\ActiveRecord
      */
     public function getProduct()
     {
-        return $this->hasOne(Products::class, ['id' => 'product_id']);
+        return $this->hasOne(Product::class, ['id' => 'product_id']);
     }
 
 }

@@ -27,13 +27,19 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'id',
-            'user_id',
+            [
+                'label' => 'Products',
+                'value' => function ($model) {
+                    $productNames = array_filter(array_map(function ($item) {
+                        return $item->product ? Html::encode($item->product->name) : null;
+                    }, $model->orderItems));
+                    return $productNames ? implode(', ', $productNames) : 'N/A';
+                },
+            ],
             'total_amount',
             'status',
             'delivery_address:ntext',
             //'notes:ntext',
-            //'created_at',
-            //'updated_at',
             [
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, Order $model, $key, $index, $column) {

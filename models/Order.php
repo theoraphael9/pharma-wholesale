@@ -39,9 +39,9 @@ class Order extends \yii\db\ActiveRecord
         return [
             [['notes'], 'default', 'value' => null],
             [['status'], 'default', 'value' => 'pending'],
-            [['user_id', 'total_amount', 'delivery_address', 'created_at', 'updated_at'], 'required'],
+            [['user_id', 'delivery_address', 'created_at', 'updated_at'], 'required'],
             [['user_id', 'created_at', 'updated_at'], 'integer'],
-            [['total_amount'], 'number'],
+            [['total_amount'], 'number', 'min' => 0],
             [['delivery_address', 'notes'], 'string'],
             [['status'], 'string', 'max' => 20],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => \app\models\User::class, 'targetAttribute' => ['user_id' => 'id']],
@@ -63,6 +63,35 @@ class Order extends \yii\db\ActiveRecord
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
         ];
+    }
+
+    /**
+     * Calculate and set total_amount from order items
+     */
+    public function calculateTotalAmount()
+    {
+        $total = 0;
+        foreach ($this->orderItems as $item) {
+            $total += $item->subtotal;
+        }
+        $this->total_amount = $total;
+        return $this->total_amount;
+    }
+
+    /**
+     * Auto-calculate total_amount before saving
+     */
+    public function beforeSave($insert)
+    {
+        if (parent::beforeSave($insert)) {
+            if ($insert) {
+                $this->created_at = time();
+            }
+            $this->updated_at = time();
+            $this->calculateTotalAmount();
+            return true;
+        }
+        return false;
     }
 
     /**

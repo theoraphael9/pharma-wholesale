@@ -35,10 +35,11 @@ class Cart extends \yii\db\ActiveRecord
     {
         return [
             [['quantity'], 'default', 'value' => 1],
-            [['user_id', 'product_id', 'added_at'], 'required'],
+            [['user_id', 'product_id'], 'required'],
             [['user_id', 'product_id', 'quantity', 'added_at'], 'integer'],
             [['product_id'], 'exist', 'skipOnError' => true, 'targetClass' => Product::class, 'targetAttribute' => ['product_id' => 'id']],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['user_id' => 'id']],
+            [['quantity'], 'integer', 'min' => 1],
         ];
     }
 
@@ -54,6 +55,20 @@ class Cart extends \yii\db\ActiveRecord
             'quantity' => 'Quantity',
             'added_at' => 'Added At',
         ];
+    }
+
+    /**
+     * Auto-set added_at timestamp before saving
+     */
+    public function beforeSave($insert)
+    {
+        if (parent::beforeSave($insert)) {
+            if ($insert && !$this->added_at) {
+                $this->added_at = time();
+            }
+            return true;
+        }
+        return false;
     }
 
     /**

@@ -2,11 +2,14 @@
 
 namespace app\controllers;
 
+use Yii;
 use app\models\Order;
 use yii\data\ActiveDataProvider;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\filters\VerbFilter;
+use yii\filters\AccessControl;
 
 /**
  * OrderController implements the CRUD actions for Order model.
@@ -21,6 +24,38 @@ class OrderController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+                'access' => [
+                    'class' => AccessControl::class,
+                    'denyCallback' => function ($rule, $action) {
+                        if (Yii::$app->user->isGuest) {
+                            Yii::$app->response->redirect(['/site/login'])->send();
+                            exit;
+                        }
+                        throw new ForbiddenHttpException('You are not authorized to perform this action.');
+                    },
+                    'rules' => [
+                        [
+                            'allow' => true,
+                            'roles' => ['@'],
+                            'matchCallback' => function ($rule, $action) {
+                                if (Yii::$app->user->identity->isAdmin()) {
+                                    return true;
+                                }
+                                
+                                if ($action->id === 'index' || $action->id === 'create') {
+                                    return true;
+                                }
+                                
+                                $orderId = Yii::$app->request->get('id');
+                                if ($orderId) {
+                                    $order = Order::findOne($orderId);
+                                    return $order && $order->user_id == Yii::$app->user->id;
+                                }
+                                return false;
+                            },
+                        ],
+                    ],
+                ],
                 'verbs' => [
                     'class' => VerbFilter::className(),
                     'actions' => [
@@ -32,14 +67,20 @@ class OrderController extends Controller
     }
 
     /**
-     * Lists all Order models.
+     * Lists orders. Shows all orders for admins, only user's orders for customers.
      *
      * @return string
      */
     public function actionIndex()
     {
+        $query = Order::find()->with('orderItems.product');
+         
+        if (!Yii::$app->user->identity->isAdmin()) {
+            $query->where(['user_id' => Yii::$app->user->id]);
+        }
+        
         $dataProvider = new ActiveDataProvider([
-            'query' => Order::find(),
+            'query' => $query,
             /*
             'pagination' => [
                 'pageSize' => 50

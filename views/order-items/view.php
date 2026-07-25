@@ -30,8 +30,10 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'attributes' => [
             'id',
-            'order_id',
-            'product_id',
+            [
+                'label' => 'Product Name',
+                'value' => $model->product ? Html::encode($model->product->name) : 'N/A',
+            ],
             'quantity',
             'unit_price',
             'subtotal',
