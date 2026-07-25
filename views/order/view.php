@@ -30,13 +30,19 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'attributes' => [
             'id',
-            'user_id',
+            [
+                'label' => 'Products',
+                'value' => function ($model) {
+                    $productNames = array_filter(array_map(function ($item) {
+                        return $item->product ? Html::encode($item->product->name) : null;
+                    }, $model->orderItems));
+                    return $productNames ? implode(', ', $productNames) : 'N/A';
+                },
+            ],
             'total_amount',
             'status',
             'delivery_address:ntext',
             'notes:ntext',
-            'created_at',
-            'updated_at',
         ],
     ]) ?>
 

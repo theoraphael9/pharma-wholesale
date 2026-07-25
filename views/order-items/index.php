@@ -27,11 +27,15 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'id',
-            'order_id',
-            'product_id',
+            [
+                'label' => 'Product Name',
+                'value' => function ($model) {
+                    return $model->product ? Html::encode($model->product->name) : 'N/A';
+                },
+            ],
             'quantity',
             'unit_price',
-            //'subtotal',
+            'subtotal',
             [
                 'class' => ActionColumn::className(),
                 'urlCreator' => function ($action, OrderItems $model, $key, $index, $column) {

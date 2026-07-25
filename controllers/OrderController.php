@@ -73,8 +73,8 @@ class OrderController extends Controller
      */
     public function actionIndex()
     {
-        $query = Order::find();
-        
+        $query = Order::find()->with('orderItems.product');
+         
         if (!Yii::$app->user->identity->isAdmin()) {
             $query->where(['user_id' => Yii::$app->user->id]);
         }

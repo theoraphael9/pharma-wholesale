@@ -42,7 +42,7 @@ class CartController extends Controller
                             'roles' => ['@'],
                             'matchCallback' => function ($rule, $action) {
                                 $cartId = Yii::$app->request->get('id');
-                                if ($action->id === 'index' || $action->id === 'checkout') {
+                                if (in_array($action->id, ['index', 'checkout', 'add-to-cart'], true)) {
                                     return true;
                                 }
                                 if ($cartId) {
